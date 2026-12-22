@@ -1,0 +1,14 @@
+node_modules/
+dist/
+test-results/
+.env*
+.work/
+.hallmark/
+.codex/
+.agents/
+.aws/
+/*.zip
+/*.pdf
+*.log
+.DS_Store
+Thumbs.db

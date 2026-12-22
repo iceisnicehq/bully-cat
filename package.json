@@ -1,0 +1,17 @@
+{
+  "name": "bully-cat",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "npm run build && node tests/verify.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/rubik": "5.3.1",
+    "@fontsource/pixelify-sans": "5.3.1",
+    "@fontsource/press-start-2p": "5.3.1"
+  },
+  "devDependencies": {
+    "puppeteer-core": "24.43.1"
+  }
+}

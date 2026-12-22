@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#161022">
+<title>Котохам. Тамагочи с характером</title>
+<meta name="description" content="Покорми рыжего нахала, поиграй с ним и попробуй за три дня добиться одного «спасибо».">
+<link rel="icon" href="data:,">
+<style>
+<!--CSS-->
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span data-art="paw"></span>КОТОХАМ</h1>
+    <div class="tools">
+      <button type="button" class="key small" id="trophies" aria-label="Достижения" title="Достижения"><span data-art="trophy"></span><span id="score">0/8</span></button>
+      <button type="button" class="key small" id="sound" aria-label="Выключить звук" title="Выключить звук"><span data-art="sound"></span></button>
+      <button type="button" class="key small" id="help" aria-label="Как играть" title="Как играть"><span data-art="help"></span></button>
+    </div>
+  </header>
+  <section class="console" aria-label="Комната Котохама">
+    <div id="room">
+      <canvas id="scene" width="384" height="180" aria-hidden="true"></canvas>
+      <div id="day"><span data-art="sun"></span><span id="counter">День 1</span></div>
+      <div id="speech" role="status" aria-atomic="true">О, кожаный. Где мой ужин?</div>
+      <div id="direction" role="status"></div>
+      <button type="button" class="spot" id="cat" aria-label="Потрогать кота"></button>
+      <button type="button" class="spot" id="dish" aria-label="Заглянуть в миску"></button>
+      <button type="button" class="spot" id="yarn" aria-label="Играть с клубком"></button>
+      <button type="button" class="spot" id="tv" aria-label="Переключить канал"></button>
+      <button type="button" class="spot" id="plant" aria-label="Проверить фикус"></button>
+    </div>
+    <div class="meters">
+      <div class="stat" id="food"><div class="caption"><span data-art="drum"></span>Сытость<output>55%</output></div><div class="track"><div></div></div></div>
+      <div class="stat" id="joy"><div class="caption"><span data-art="heart"></span>Настроение<output>45%</output></div><div class="track"><div></div></div></div>
+      <div class="stat" id="nerve"><div class="caption"><span data-art="devil"></span>Наглость<output>75%</output></div><div class="track"><div></div></div></div>
+    </div>
+  </section>
+  <div id="actions" role="group" aria-label="Действия"></div>
+  <p id="saveWarning" role="status" hidden></p>
+  <noscript>Чтобы поиграть с котом, включи JavaScript и открой файл заново.</noscript>
+</main>
+<dialog id="panel" aria-labelledby="heading">
+  <div class="heading"><h2 id="heading"></h2><button class="key small" type="button" id="close" aria-label="Закрыть"><span data-art="close"></span></button></div>
+  <div id="content"></div>
+</dialog>
+<script>
+'use strict';
+(()=>{
+<!--SCRIPT-->
+})();
+</script>
+<!--LICENSE-->
+</body>
+</html>
