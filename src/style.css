@@ -21,7 +21,8 @@
   --color-glint:#ffffff42; --color-screen:#1e0a310e; --color-stripe:#31144b10;
   --color-hud:#261832ec; --color-curtain:#0d081bd6; --color-under:#28183061;
   --color-action-edge:#ffce83; --color-action-foot:#bd5429;
-  --font-display:"Press Start 2P",monospace; --font-body:"Rubik",sans-serif; --font-game:"Pixelify Sans","Rubik",sans-serif;
+  --font-display:"Press Start 2P",monospace; --font-body:"Rubik",sans-serif; --font-game:"Play","Rubik",sans-serif;
+  --font-ascii:monospace;
   --frame:4px; --step:6px; --gutter:24px; --space-play:20px;
 }
  /*fonts*/
@@ -101,6 +102,7 @@ h2{font:700 28px/1.2 var(--font-game)}
 .pair b{font-weight:700}
 .pair small{display:block;color:var(--color-muted);font-size:14px;line-height:1.4}
 .pair [data-art]{width:30px;height:30px}
+.classified{margin:0;padding:var(--space-sm);text-align:center;white-space:pre;color:var(--color-accent);background:var(--color-paper);font:700 16px/1.1 var(--font-ascii);border-radius:4px}
 #saveWarning,noscript{display:block;margin-top:var(--space-md);color:var(--color-ink-2)}
 [hidden]{display:none!important}
 @media(max-width:900px){
@@ -124,7 +126,7 @@ h2{font:700 28px/1.2 var(--font-game)}
   h1 [data-art]{width:34px;height:34px}
   .tools{gap:var(--space-xs)}
   .meters{gap:var(--space-md)}
-  .caption{font-size:16px;gap:var(--space-2xs)}
+  .caption{font-size:15px;gap:var(--space-2xs)}
   .caption [data-art]{width:20px;height:20px}
   #room{aspect-ratio:295/190}
   #speech{font-size:18px;max-width:62%;bottom:67%}
@@ -167,6 +169,7 @@ h2{font:700 28px/1.2 var(--font-game)}
   h1 [data-art]{width:24px;height:24px}
   #trophies{padding-inline:var(--space-2xs)}
   #trophies [data-art]{width:19px;height:19px}
+  #content .key{font-size:17px}
   .meters{gap:var(--space-xs);padding:var(--space-xs)}
   .caption{font-size:14px}
   .caption output{font-size:13px}

@@ -1,3 +1,24 @@
+/*
+          /\_____/\
+         /  -   -  \       Проверка кода пройдена.
+        ( ==  ^  == )      Замечания закопал.
+        /|    U    |\
+       (_|_________|_)
+           ||   ||
+        ___||___||___
+       |  git blame  |
+       |  человека   |
+       |_____________|
+*/
+console.info(String.raw`
+     /\_/\
+    ( -.- )   Раз уж открыл консоль,
+    / >  >    открой и банку тунца.
+   (_____)  )           ___
+          \/          (_____)
+                      | ><> |
+                      |_____|`);
+
 const $=id=>document.getElementById(id);
 const awards={
   fish:['fish','Мишлен за открытую банку','Накорми кота.'],
@@ -11,7 +32,7 @@ const awards={
 };
 const storageKey='kotoham.game.v1';
 const initial=()=>({day:1,food:55,joy:45,nerve:75,channel:0,pets:0,won:[],sound:true,ended:false,asleep:false,
-  line:'О, кожаный. Где мой ужин?'});
+  line:'О, персонал. Ты с рыбой?'});
 function load(){
   const s=initial();
   try{
@@ -43,11 +64,22 @@ const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const keys=[
   ['feed','fish','Кормить'],['play','ball','Играть'],['pet','hand','Гладить'],['sleep','moon','Уложить']
 ];
+const tips=[
+  ['small',null,'10%'],['large',null,'50%'],['flat',null,'Квартиру'],['skip',null,'Ничего']
+];
+const royalDecrees={
+  feed:'Рыба мне, счет тебе. Жми на нос.',
+  play:'Апорт! Неси курсор мне на нос.',
+  pet:'Аудиенция окончена. Жми на нос.',
+  sleep:'Спишь в прихожей. Жми на нос.'
+};
 const deals=[
-  ['Лягу, если отдашь подушку.','Забирай','Спи на своей'],
+  ['Подушку мне. Тебе пакет с пакетами.','Забирай','Спи на своей'],
   ['Лягу, если удалишь мое фото из ванны.','Удаляю','Уже в сети'],
   ['Уступишь кровать? Тебе же завтра вставать.','Сплю на полу','Подвинься'],
-  ['Хочу колыбельную. Про скумбрию.','Спеть','Сам мурлыкай']
+  ['Хочу колыбельную. Про скумбрию.','Спеть','Сам мурлыкай'],
+  ['Завтрак в пять. Мяукну в четыре.','Понял','Я в берушах'],
+  ['Ты у стенки. Я поперек.','Как всегда','Подвинься']
 ];
 function deal(){return deals[(state.day-1)%deals.length]}
 function beep(kind){
@@ -97,6 +129,7 @@ function button(label,fn,artId,accent=false){
 }
 function commands(){
   if(mode==='boss')return keys.map(([id])=>[id,'paw','Мяу']);
+  if(mode==='tips')return tips;
   if(mode==='game')return [['left',null,'Слева'],['center',null,'В центре'],['right',null,'Справа'],['cancel',null,'Хватит']];
   if(mode==='deal')return [['yes',null,deal()[1]],['no',null,deal()[2]]];
   if(mode==='nap')return [['wake','moon','Разбудить']];
@@ -135,12 +168,14 @@ function refresh(){
   $('yarn').setAttribute('aria-label',mode==='game'?'Поймать клубок':'Играть с клубком');
   render();
 }
+function takeOver(line='Я тут царь. Жми на нос, холоп.'){
+  // Продакт-менеджер просил больше мяу. Уточнять не стали.
+  state.nerve=100;state.line=line;mode='boss';modeLine='';
+  award('boss');react('smug','','meow');save();refresh();
+}
 function respond(text,kind='idle',fx='',sound=kind){
+  if(state.nerve===100)return takeOver();
   mode='home';modeLine='';state.line=text;
-  if(state.nerve===100){
-    // Продакт-менеджер просил больше мяу. Уточнять не стали.
-    mode='boss';award('boss');state.line='Теперь я тут главный! Жми мне на нос.';kind='mad';fx='';sound='mad';
-  }
   react(kind,fx,sound);save();refresh();
 }
 function choose(...lines){return lines[hintIndex++%lines.length]}
@@ -148,26 +183,39 @@ function act(action){
   if($('panel').open)return;
   if(mode==='boss'){
     if(action==='cat'){
-      state.nerve=35;state.pets=0;respond('Ладно. Держи свои буквы.','happy','heart','pet');
+      state.nerve=35;state.pets=0;respond('Кнопки вернул. Квартиру нет.','happy','heart','pet');
     }else{
-      modeLine=choose('Мяу! Нажми на меня, кожаный.','Кнопки мои. Жми на нос.','Мяу мяу мяу. Перевод – жми на кота.');react('mad','','meow');refresh();
+      modeLine=royalDecrees[action]||'Вопросы к моему носу. Жми.';react('mad','','meow');refresh();
     }
     return;
   }
   if(mode==='nap'){if(action==='wake')wake();return}
+  if(mode==='tips'){
+    if(action==='cancel'){mode='home';modeLine='';refresh();return}
+    if(action==='flat'){
+      takeOver('Твой балкон вон там. Жми на нос.');
+    }else if(action==='skip'){
+      tickStats(0,0,-10);respond('Ладно. Свои чаевые я оставил в тапке.','mad','','meow');
+    }else if(action==='small'||action==='large'){
+      const generous=action==='large';
+      tickStats(0,generous?10:5,generous?15:5);
+      respond(generous?'Вторую половину занесешь завтра.':'Десять? Это ты за запах заплатил.','happy','heart','pet');
+    }
+    return;
+  }
   if(mode==='deal'){
     if(action==='yes'||action==='no'){
       const yes=action==='yes';if(!yes)award('deal');
       state.nerve=Math.max(0,Math.min(95,state.nerve+(yes?15:-30)));
-      mode='nap';state.asleep=true;state.line=modeLine=yes?'Сделка века. Хр-р-р…':'Я это припомню. Хр-р…';
+      mode='nap';state.asleep=true;state.line=modeLine=yes?'Умница. Можешь идти. Хр-р…':'Тогда я в три ночи начну ремонт.';
       react('nap','moon');save();refresh();sleepTimer=setTimeout(wake,2300);
     }else if(action==='cancel'){mode='home';modeLine='';refresh()}
     return;
   }
   if(mode==='game'){
-    if(action==='cancel'){respond('На пике карьеры ушел. Уважаю.');return}
+    if(action==='cancel'){respond(hits?'Запишу тебе полмыши.':'А я уже позвал всех посмотреть.');return}
     if(action!=='yarn'&&lanes.indexOf(action)!==lane){
-      modeLine=choose('Левее! Или правее. Я кот.','Ты точно хищник?','Клубок в комнате. Это подсказка.');
+      modeLine=choose('У тебя лапки? А, нет. Это у меня.','Мыши просят тебя не увольнять.','Клубок в комнате. Это подсказка.');
       react('mad','','meow');refresh();return;
     }
     if(++hits===3){
@@ -175,16 +223,19 @@ function act(action){
       respond('Молодец. Завтра на выставку тебя свожу.','play','ball','win');
     }else{
       lane=(lane+1+Math.floor(Math.random()*2))%3;
-      modeLine=hits===1?'Один есть. Еще два!':'Два! Последний рывок!';react('play','','hit');refresh();
+      modeLine=hits===1?'Один. И кто тут у нас котик?':'Два. Еще раз, и дам тебе пакет.';react('play','','hit');refresh();
     }
     return;
   }
   if(!['cat','pet'].includes(action))state.pets=0;
+  if(action==='feed'&&state.food>=90){
+    // Терминал повернут к человеку. Кот демонстративно смотрит в окно.
+    mode='tips';modeLine='Чаевые за то, что я поел?';react('idle','','meow');refresh();return;
+  }
   switch(action){
     case 'feed':{
-      const full=state.food>=90;
-      award('fish');tickStats(40,5,full?20:5);
-      respond(full?'Я сыт. Это в запасной желудок.':choose('А где вторая половина кита?','Миску тоже помой. Ты уже стоишь.','Шефу передай «мяу». Он поймет.'),
+      award('fish');tickStats(40,5,5);
+      respond(choose('Неплохо. Позови повара. Ты свободен.','А мне как обычно? Только без тебя.','Миску тоже помой. Ты уже стоишь.','Один хвост? Ты по дороге ел?'),
         'eat','fish','feed');break;
     }
     case 'play':case 'yarn':
@@ -192,20 +243,23 @@ function act(action){
     case 'cat':case 'pet':
       state.pets=state.pets%4+1;if(state.pets>=3)award('purr');
       tickStats(0,15,10);
-      respond(['Чуть левее. Нет, мое левее.','Еще. У тебя же две руки.','Мур-р-р. Никому ни слова.','Все, руку оставь. Сам иди.'][(state.pets-1)%4],'happy','heart','pet');break;
+      respond(['Левее. Есть. Теперь не дыши.','Вторая рука у тебя для красоты?','Мур-р-р. В зарплату не входит.','Руку оставь. Сам можешь идти.'][state.pets-1],'happy','heart','pet');break;
     case 'sleep':
-      if(state.food<70)respond('На пустой желудок? Сначала ужин.','mad');
-      else if(state.joy<70)respond('А развлечь меня перед сном?','mad');
+      if(state.food<70)respond('У нас ужин сам себя откроет?','mad');
+      else if(state.joy<70)respond('А развлечь меня? Я за что тебя держу?','mad');
       else{mode='deal';modeLine=deal()[0];react('idle');refresh()}
       break;
     case 'tv':
-      state.channel=state.channel%3+1;
+      if(state.channel===3){
+        state.channel=0;respond('Уже три звонка. Собирай вещи.');classified();return;
+      }
+      state.channel++;
       if(state.channel===3)award('tv');
-      respond(['','Про рыб. Это кулинарный канал?','Снег! Наконец-то нормальный сюжет.','О, мой выпуск «В мире людей».'][state.channel],'idle');break;
+      respond(['','Аквариум. Поставь на паузу у лосося.','Снег. Прямой эфир из твоей головы.','Дальше мое объявление. Щелкни еще.'][state.channel]);break;
     case 'plant':
       award('plant');respond(choose('Фикус первый начал.','Я его подстриг. Оплата тунцом.','Это мой салат. Он еще растет.'),'mad');break;
     case 'dish':
-      respond(state.food>=90?'Вижу дно. Зови спасателей.':'Тут эхо. Послушай. Е-е-есть…');break;
+      respond(state.food>=90?'Жми «Кормить» еще раз. Там счет.':'Вижу дно. Давай без этих ужасов.');break;
   }
 }
 function wake(){
@@ -219,7 +273,7 @@ function wake(){
     if(!$('panel').open)ending();else finishPending=true;
   }else{
     state.day++;state.food=40;state.joy=40;state.pets=0;
-    respond(state.day===2?'Я не храпел. Это был трактор.':state.day===3?'У меня для тебя есть одно слово…':'Утро доброе. Чем докажешь?','idle','','win');
+    respond(state.day===2?'Вставай. Я уже час как хочу завтрак.':state.day===3?'Я выучил слово на «с». Скумбрия.':'Утро доброе. Чем докажешь?','idle','','win');
   }
 }
 function showPanel(title,...elements){
@@ -228,6 +282,21 @@ function showPanel(title,...elements){
   $('close').focus({preventScroll:true});
 }
 function paragraph(text){const p=document.createElement('p');p.textContent=text;return p}
+function classified(){
+  const ad=document.createElement('pre');
+  ad.className='classified';ad.setAttribute('aria-hidden','true');
+  ad.textContent=String.raw`    /\_/\      _____
+   ( o.o )    |  ?  |
+  / > ^ < \   |_____|
+ /|       |\    /|\
+(_|_______|_)  _/ \_`;
+  const reply=(text)=>()=>{closePanel();respond(text,'happy','heart','meow')};
+  showPanel('Отдам человека',ad,
+    paragraph('В добрые руки. К лотку приучен, убирает дважды в день. Банки открывает с первой попытки.'),
+    paragraph('Причина отдачи – встает, когда я на нем сплю.'),
+    button('Это я, что ли?',reply('Нет, диван. Он тоже банки открывает.'),null,true),
+    button('Снять объявление',reply('Поздно. За тобой уже едут.')));
+}
 function pair(pic,title,body){
   const row=document.createElement('div');row.className='pair';
   const img=document.createElement('span');art(img,pic);

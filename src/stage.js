@@ -34,7 +34,7 @@ function render(){
   const wide=W>=305,foodX=wide?m-106:Math.max(22,m-79),yarnX=wide?m+109:Math.min(W-20,m+76);
   const bx=mode==='game'?m+(lane-1)*Math.min(100,m-27):yarnX;
   const by=mode==='game'?[H-39,H-16,H-57][lane]:H-21;
-  const expression=night?'nap':mode==='boss'?'mad':mode==='game'?'play':dt<1250?mood:'idle';
+  const expression=night?'nap':mode==='boss'?'smug':mode==='game'?'play':dt<1250?mood:'idle';
   drawCat(m,base,t,expression,still?0:gaze,mode==='boss',still?0:phase);
   bowl(foodX,H-20);drawBall(bx,by);
   if(mode==='game'){

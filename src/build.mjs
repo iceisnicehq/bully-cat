@@ -5,7 +5,7 @@ const here=dirname(fileURLToPath(import.meta.url));
 const file=name=>read(join(here,name),'utf8');
 const packs=[
   ['@fontsource/press-start-2p','Press Start 2P','400'],
-  ['@fontsource/pixelify-sans','Pixelify Sans','700'],
+  ['@fontsource/play','Play','700'],
   ['@fontsource-variable/rubik','Rubik','wght']
 ];
 let fonts='',licenses='';

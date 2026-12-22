@@ -58,6 +58,18 @@ function eye(side,mood,blink,gaze) {
   path(ink,2,34,-34,43,-36,49,-36);path(ink,2,35,-30,42,-30,47,-28);
   pen.restore();
 }
+function sunglasses(){
+  // Поляризация 100%. Не пропускают ни одного чужого мнения.
+  rect(-35,-52,71,4,ink);rect(-9,-49,19,3,ink);
+  for(const x of [-32,6]){
+    rect(x,-49,27,9,ink);rect(x+2,-40,23,3,ink);rect(x+5,-37,17,2,ink);
+    rect(x+2,-49,23,6,'#392647');rect(x+5,-43,17,4,'#291c3a');
+    for(let i=0;i<4;i++){
+      rect(x+9-i*2,-49+i*2,4,2,white);
+      rect(x+15-i*2,-49+i*2,2,2,'#b499de');
+    }
+  }
+}
 function drawCat(x,y,t,mood,gaze,hat,phase) {
   const sleep=mood==='nap',blink=t%3700>3570;
   const bob=sleep?0:Math.round(Math.sin(t/530));
@@ -106,7 +118,10 @@ function drawCat(x,y,t,mood,gaze,hat,phase) {
         path(ink,2,-10,-32,-8,-29,-4,-29,0,-32,4,-29,9,-30,12,-34);
         if(!sleep){poly(ink,5,-29,12,-31,8,-24);poly(white,7,-29,10,-29,8,-26)}
       }
-      if(hat)at(-16,-94,()=>{pen.scale(1.55,1.55);icon('crown')});
+      if(hat){
+        sunglasses();
+        at(-16,-94,()=>{pen.scale(1.55,1.55);icon('crown')});
+      }
     });
     for(const s of [-1,1]){
       pen.save();pen.scale(s,1);

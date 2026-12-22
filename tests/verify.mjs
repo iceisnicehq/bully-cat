@@ -33,12 +33,17 @@ const inspect=async p=>p.evaluate(()=>({
 const capture=(p,name)=>p.screenshot({path:'test-results/'+name+'.png',fullPage:true});
 const run=async()=>{
   const p=await checkPage();
+  const messages=[];
+  p.on('console',message=>{if(message.type()==='info')messages.push(message.text())});
   await p.evaluateOnNewDocument(()=>{
     const start=OscillatorNode.prototype.start;
     window.testNotes=0;
     OscillatorNode.prototype.start=function(...args){window.testNotes++;return start.apply(this,args)};
   });
   await loadPage(p);
+  assert.ok(messages.some(text=>text.includes('банку тунца')));
+  assert.ok(await p.evaluate(()=>document.fonts.check('700 23px Play','Слева Справа Хватит')&&
+    getComputedStyle(document.querySelector('#actions button')).fontFamily.startsWith('Play')));
   assert.deepEqual((await inspect(p)).stats,[55,45,75]);
   assert.equal((await inspect(p)).guide,'feed');
   const press=k=>p.keyboard.press(k),click=s=>p.click(s);
@@ -56,8 +61,11 @@ const run=async()=>{
   await press('1');assert.equal((await inspect(p)).guide,'play');await press('4');
   assert.match((await inspect(p)).line,/развлечь/);await press('2');await press('Escape');
   assert.equal((await inspect(p)).guide,'play');
-  await click('#dish');await click('#plant');
+  await click('#dish');assert.match((await inspect(p)).line,/Кормить/);await click('#plant');
   for(let i=0;i<3;i++)await click('#tv');
+  await click('#tv');assert.equal((await inspect(p)).panel,'Отдам человека');
+  assert.match(await p.$eval('.classified',e=>e.textContent),/o\.o/);
+  await click('#content button:last-of-type');assert.match((await inspect(p)).line,/едут/);
   await press('3');await press('3');
   assert.deepEqual((await inspect(p)).buttons,['Мяу','Мяу','Мяу','Мяу']);
   await p.reload();assert.equal((await inspect(p)).buttons[0],'Мяу');
@@ -90,6 +98,17 @@ const run=async()=>{
   await click('#help');await click('#content button');await click('#content button:last-of-type');
   assert.equal((await inspect(p)).score,'0/8');assert.equal((await inspect(p)).day,'День 1');
   console.log('PASS three days, automatic wake, both deals, ending, all 8 awards, continuing, reset cancel and confirm');
+  await act('feed');await act('feed');
+  assert.deepEqual((await inspect(p)).buttons,['10%','50%','Квартиру','Ничего']);
+  await press('Escape');assert.deepEqual((await inspect(p)).stats,[95,50,80]);
+  await act('feed');await act('skip');assert.deepEqual((await inspect(p)).stats,[95,50,70]);
+  await act('feed');await act('small');assert.deepEqual((await inspect(p)).stats,[95,55,75]);
+  await act('feed');await act('large');assert.deepEqual((await inspect(p)).stats,[95,65,90]);
+  await act('feed');await act('flat');assert.match((await inspect(p)).line,/балкон/);
+  const taunts=new Set();
+  for(const key of ['1','2','3','4']){await press(key);taunts.add((await inspect(p)).line)}
+  assert.equal(taunts.size,4);await click('#cat');assert.equal((await inspect(p)).stats[2],35);
+  console.log('PASS Cyrillic controls, console cat, TV listing, tip choices and four royal decrees');
   await p.evaluate(()=>localStorage.setItem('kotoham.game.v1','{corrupt'));
   await p.reload();assert.ok((await inspect(p)).warning);
   await act('feed');assert.equal((await inspect(p)).warning,false);
@@ -121,7 +140,7 @@ const run=async()=>{
         if(e.scrollWidth>e.clientWidth+1||r.x<0||r.right>innerWidth||r.bottom>innerHeight||e.matches('button')&&(r.width<43.9||r.height<43.9))trouble.push([e.id||e.textContent,r.width,e.scrollWidth,e.clientWidth,Math.round(r.bottom)]);
       }
       const s=g('#speech'),saved=s.textContent,d=box(g('#day'));
-      for(const word of ['Лягу, если удалишь мое фото из ванны.','Молодец. Завтра на выставку тебя свожу.','Спа… спасибо. Ничего я не говорил.','Мяу мяу мяу. Перевод – жми на кота.']){
+      for(const word of ['Лягу, если удалишь мое фото из ванны.','Молодец. Завтра на выставку тебя свожу.','Спа… спасибо. Ничего я не говорил.','Уступишь кровать? Тебе же завтра вставать.','Неплохо. Позови повара. Ты свободен.','Твой балкон вон там. Жми на нос.','Нет, диван. Он тоже банки открывает.']){
         s.textContent=word;const r=box(s);if(r.left<=d.right+4&&r.top<=d.bottom+3||r.top<box(g('#room')).top)trouble.push(['speech at '+r.top.toFixed(1),d.bottom.toFixed(1),word]);
       }
       s.textContent=saved;return trouble;
